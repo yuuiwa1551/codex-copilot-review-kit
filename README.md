@@ -6,6 +6,38 @@ Portable installer bundle for the Codex + Copilot review workflow.
 >
 > 这套东西最初是给我自己的开发环境用的工作流，现按原样公开发布。不保证能无缝适配其他人的机器、Shell、Codex 版本或 Copilot CLI 环境。
 
+## What's new in v0.1.2 / v0.1.2 更新
+
+- Upgraded the `opus-review` agent prompt to a much stricter principal-engineer-style review persona.
+- Upgraded the Copilot CLI prompt layer so the review output is more critical, more structured, and always ends with merge-gating advice.
+- Kept the review scope constrained to the generated handoff diff range and read-only git context.
+- Improved release readability by adding a changelog and shipping more metadata in the release bundle.
+
+- 将 `opus-review` 的 agent prompt 升级为更挑剔、更严格的 Principal Engineer 风格。
+- 将 Copilot CLI 的 prompt 层同步升级，让 review 输出更尖锐、更结构化，并强制给出 merge 前必须修复项。
+- 继续保持 review 作用域严格限制在 handoff 指定的 diff 与只读 git 上下文。
+- 补充 changelog，并让 release bundle 携带更多说明文件，提升公开发布后的可读性。
+
+## Review stack / Review 叠层
+
+This kit does **not** rely on a single prompt. The final review behavior comes from four layers working together:
+
+1. the generated handoff file (`copilot-review-handoff.md`)
+2. the Copilot CLI `--prompt` text from `run-copilot-review-session.ps1`
+3. the Copilot agent `opus-review`
+4. the Copilot skill `diff-review`
+
+这套 workflow **不是只靠一段 prompt**。最终 review 行为由四层共同决定：
+
+1. 动态生成的 handoff 文件（`copilot-review-handoff.md`）
+2. `run-copilot-review-session.ps1` 里传给 Copilot CLI 的 `--prompt`
+3. Copilot agent：`opus-review`
+4. Copilot skill：`diff-review`
+
+If you want a different review tone, you usually need to adjust more than one layer.
+
+如果你想调整 review 风格，通常需要同时修改不止一层。
+
 ## English
 
 ### What it installs
@@ -70,6 +102,17 @@ Continue the latest review only:
 codex-copilot-review -Mode followup
 ```
 
+### Customize the review prompt
+
+Installed copies live in:
+
+- `%CODEX_HOME%\skills\codex-copilot-review\scripts\run-copilot-review-session.ps1`
+- `%USERPROFILE%\.copilot\agents\opus-review.agent.md`
+- `%USERPROFILE%\.copilot\skills\diff-review\SKILL.md`
+
+If you only want to tweak the review tone, edit the agent first.
+If you want to change the review scope or mandatory output requirements, also edit the CLI prompt layer.
+
 ### Package a release zip
 
 ```powershell
@@ -81,11 +124,20 @@ That creates:
 - `artifacts\codex-copilot-review-kit-<version>.zip`
 - `artifacts\codex-copilot-review-kit-<version>.zip.sha256`
 
+The zip now also includes:
+
+- `LICENSE`
+- `CHANGELOG.md`
+- `README.md`
+- `package\`
+
 ### GitHub Releases
 
 This repository includes a GitHub Actions workflow that builds and publishes release assets on Windows when you push a tag like `v0.1.1`.
 
 You can also run it manually from the Actions tab with a version input.
+
+Release notes are sourced from `CHANGELOG.md` when possible.
 
 ### Uninstall
 
@@ -157,6 +209,17 @@ codex-review -Mode push-review-followup
 codex-copilot-review -Mode followup
 ```
 
+### 如何自定义 review prompt
+
+安装后的关键文件在：
+
+- `%CODEX_HOME%\skills\codex-copilot-review\scripts\run-copilot-review-session.ps1`
+- `%USERPROFILE%\.copilot\agents\opus-review.agent.md`
+- `%USERPROFILE%\.copilot\skills\diff-review\SKILL.md`
+
+如果你只是想改 review 口吻，优先改 agent。
+如果你想改审查范围、强制输出格式或 merge gate 条件，还要一起改 CLI prompt 那层。
+
 ### 打 release 压缩包
 
 ```powershell
@@ -168,11 +231,20 @@ pwsh -NoLogo -NoProfile -ExecutionPolicy Bypass -File .\pack-release.ps1 -Versio
 - `artifacts\codex-copilot-review-kit-<version>.zip`
 - `artifacts\codex-copilot-review-kit-<version>.zip.sha256`
 
+压缩包里现在还会额外附带：
+
+- `LICENSE`
+- `CHANGELOG.md`
+- `README.md`
+- `package\`
+
 ### GitHub Release 自动发布
 
 仓库里已经带了 GitHub Actions 工作流。以后只要 push 一个像 `v0.1.1` 这样的 tag，就会在 Windows runner 上自动打包并发布 release 资产。
 
 你也可以在 GitHub Actions 页面手动触发，并输入版本号。
+
+如果 `CHANGELOG.md` 里存在当前版本对应的小节，workflow 会优先把那一节作为 release notes。
 
 ### 卸载
 

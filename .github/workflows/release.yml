@@ -57,6 +57,7 @@ jobs:
         run: |
           $zip = "artifacts/codex-copilot-review-kit-$env:VERSION.zip"
           $checksum = "$zip.sha256"
+          $changelogPath = "CHANGELOG.md"
 
           if (-not (Test-Path -LiteralPath $zip)) {
             throw "Missing release archive: $zip"
@@ -66,16 +67,58 @@ jobs:
             throw "Missing checksum file: $checksum"
           }
 
-          $notes = @"
-          Release bundle for Codex Copilot Review Kit $env:TAG_NAME.
+          function Get-ReleaseNotes {
+            param(
+              [string]$Version,
+              [string]$FallbackTag,
+              [string]$Path
+            )
 
-          This repository packages a personal Codex + Copilot review workflow.
-          It is published as-is and may need local adaptation.
-          "@
+            if (-not (Test-Path -LiteralPath $Path)) {
+              return @"
+Release bundle for Codex Copilot Review Kit $FallbackTag.
+
+This repository packages a personal Codex + Copilot review workflow.
+It is published as-is and may need local adaptation.
+"@
+            }
+
+            $lines = Get-Content -LiteralPath $Path
+            $targetHeader = "## v$Version"
+            $start = -1
+            for ($i = 0; $i -lt $lines.Count; $i++) {
+              if ($lines[$i].Trim() -eq $targetHeader) {
+                $start = $i
+                break
+              }
+            }
+
+            if ($start -lt 0) {
+              return @"
+Release bundle for Codex Copilot Review Kit $FallbackTag.
+
+See CHANGELOG.md for details.
+"@
+            }
+
+            $section = New-Object System.Collections.Generic.List[string]
+            for ($i = $start; $i -lt $lines.Count; $i++) {
+              $line = $lines[$i]
+              if ($i -gt $start -and $line -match '^##\s+') {
+                break
+              }
+              $section.Add($line)
+            }
+
+            return ($section -join [Environment]::NewLine).Trim()
+          }
+
+          $notes = Get-ReleaseNotes -Version $env:VERSION -FallbackTag $env:TAG_NAME -Path $changelogPath
 
           & gh release view $env:TAG_NAME --repo $env:REPOSITORY 1>$null 2>$null
           if ($LASTEXITCODE -eq 0) {
             & gh release upload $env:TAG_NAME $zip $checksum --repo $env:REPOSITORY --clobber
+            & gh release edit $env:TAG_NAME --repo $env:REPOSITORY --title $env:TAG_NAME --notes $notes
           } else {
             & gh release create $env:TAG_NAME $zip $checksum --repo $env:REPOSITORY --title $env:TAG_NAME --notes $notes
           }

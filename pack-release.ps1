@@ -47,7 +47,7 @@ if (Test-Path -LiteralPath $checksumPath) {
 
 New-Item -ItemType Directory -Path $archiveRoot -Force | Out-Null
 
-foreach ($relative in @("install.ps1", "uninstall.ps1", "README.md", "package")) {
+foreach ($relative in @("install.ps1", "uninstall.ps1", "README.md", "CHANGELOG.md", "LICENSE", "package")) {
     Copy-Item -LiteralPath (Join-Path $kitRoot $relative) -Destination (Join-Path $archiveRoot $relative) -Recurse -Force
 }
 
