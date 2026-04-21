@@ -1,10 +1,11 @@
 # Codex Copilot Review Kit
+***天杀的copilot把pro版的opus使用权限关了，用不了claude的opus我开你copilot pro干嘛？还只留个负提升的4.7不给4.6，你之前4.6的时候还留个4.5干嘛？我现在拿copilot的gpt5.4审codex的gpt5.4吗？***
 
 Portable installer bundle for the Codex + Copilot review workflow.
 
 > This started as a personal workflow for my own setup. It is published as-is, and compatibility with other machines, shells, Codex builds, or Copilot CLI setups is not guaranteed.
 >
-> 这套东西最初是给我自己的开发环境用的工作流，现按原样公开发布。不保证能无缝适配其他人的机器、Shell、Codex 版本或 Copilot CLI 环境。
+> 自用工作流，不保证能无缝适配其他人的机器、Shell、Codex 版本或 Copilot CLI 环境。
 
 ## What's new in v0.1.2 / v0.1.2 更新
 
