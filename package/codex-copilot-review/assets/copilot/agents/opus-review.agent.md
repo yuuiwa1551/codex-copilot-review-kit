@@ -1,7 +1,7 @@
 ---
 name: opus-review
-description: Review the diff described by a handoff Markdown file, use the diff-review skill, and return a high-signal Simplified Chinese review without modifying code.
-model: claude-opus-4.6
+description: Review the diff described by a handoff Markdown file, use the diff-review skill, and return a high-signal Simplified Chinese review without modifying code. The wrapper script normally passes the review model explicitly.
+model: gpt-5.4
 infer: false
 ---
 

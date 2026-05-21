@@ -97,11 +97,36 @@ Push, review, and let Codex continue:
 codex-review -Mode push-review-followup
 ```
 
+Review without pushing, then let Codex continue:
+
+```powershell
+codex-review -Mode review-followup
+```
+
 Continue the latest review only:
 
 ```powershell
 codex-copilot-review -Mode followup
 ```
+
+Model selection:
+
+- Copilot review defaults to `gpt-5.4`.
+- Codex follow-up does not pass `-m` by default, so Codex CLI uses its current default model.
+- Natural-language aliases are accepted by the single-command wrapper:
+
+```powershell
+codex-review "use 5.5 for cr"
+codex-review "review with 4.7opus then follow up with 5.5"
+codex-review "codex use mini to fix"
+```
+
+Common aliases:
+
+- `5.5`, `gpt5.5` -> `gpt-5.5`
+- `5.4`, `gpt5.4` -> `gpt-5.4`
+- `mini`, `gpt5mini` -> `gpt-5.4-mini`
+- `4.7opus`, `opus4.7`, `claude4.7opus` -> `claude-opus-4.7`
 
 ### Customize the review prompt
 
@@ -204,11 +229,36 @@ codex-review -Mode review-current
 codex-review -Mode push-review-followup
 ```
 
+不 push，只审查当前改动并让 Codex 继续处理：
+
+```powershell
+codex-review -Mode review-followup
+```
+
 只继续处理最近一次 review：
 
 ```powershell
 codex-copilot-review -Mode followup
 ```
+
+模型选择：
+
+- Copilot review 默认使用 `gpt-5.4`。
+- Codex follow-up 默认不传 `-m`，让 Codex CLI 使用当前默认模型。
+- 单命令入口支持自然语言别名：
+
+```powershell
+codex-review "用5.5做cr"
+codex-review "用4.7opus做review然后用5.5跟进"
+codex-review "codex用mini修"
+```
+
+常用别名：
+
+- `5.5`、`gpt5.5` -> `gpt-5.5`
+- `5.4`、`gpt5.4` -> `gpt-5.4`
+- `mini`、`gpt5mini` -> `gpt-5.4-mini`
+- `4.7opus`、`opus4.7`、`claude4.7opus` -> `claude-opus-4.7`
 
 ### 如何自定义 review prompt
 

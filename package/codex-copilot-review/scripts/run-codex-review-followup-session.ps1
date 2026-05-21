@@ -7,7 +7,7 @@ param(
     [Parameter(Mandatory = $true)]
     [string]$ResponsePath,
     [string]$CodexCommand = "",
-    [string]$Model = "gpt-5.4"
+    [string]$Model = ""
 )
 
 Set-StrictMode -Version Latest
@@ -48,6 +48,11 @@ if (-not (Test-Path -LiteralPath $followupFull)) {
 $launcher = Resolve-CodexLauncher -RequestedCommand $CodexCommand
 $prompt = Get-Content -LiteralPath $followupFull -Raw
 $lastMessagePath = [System.IO.Path]::Combine($responseDirectory, ([System.IO.Path]::GetFileNameWithoutExtension($responseFull) + ".last-message.tmp"))
+$displayModel = if ([string]::IsNullOrWhiteSpace($Model)) {
+    "Codex CLI default"
+} else {
+    $Model
+}
 
 Set-Location $repoRootFull
 
@@ -57,30 +62,44 @@ $header = @(
     "- 生成时间： $(Get-Date -Format "yyyy-MM-dd HH:mm:ss zzz")",
     "- 仓库根目录： ``$repoRootFull``",
     "- 跟进任务文件： ``$followupFull``",
-    "- 模型： ``$Model``",
+    "- 模型： ``$displayModel``",
     "",
     "## 输出",
     ""
 ) -join [Environment]::NewLine
 
-Set-Content -Path $responseFull -Value $header -Encoding UTF8
+Set-Content -LiteralPath $responseFull -Value $header -Encoding UTF8
 
 Write-Host "Starting Codex follow-up in $repoRootFull"
 Write-Host "Follow-up file: $followupFull"
 Write-Host "Response file: $responseFull"
 Write-Host ""
 
-$null = Set-Content -Path $lastMessagePath -Value "" -Encoding UTF8
-$output = $prompt | & $launcher exec -C $repoRootFull -m $Model --full-auto --output-last-message $lastMessagePath - 2>&1
-$output | Out-Host
+$null = Set-Content -LiteralPath $lastMessagePath -Value "" -Encoding UTF8
+$codexArgs = @(
+    "exec",
+    "-C", $repoRootFull
+)
 
-if ($LASTEXITCODE -ne 0) {
-    throw "Codex CLI exited with code $LASTEXITCODE."
+if (-not [string]::IsNullOrWhiteSpace($Model)) {
+    $codexArgs += @("-m", $Model)
 }
 
-$lastMessage = Get-Content -LiteralPath $lastMessagePath -Raw
-Add-Content -Path $responseFull -Value $lastMessage -Encoding UTF8
-Remove-Item -LiteralPath $lastMessagePath -Force -ErrorAction SilentlyContinue
+$codexArgs += @("--full-auto", "--output-last-message", $lastMessagePath, "-")
+
+try {
+    $output = $prompt | & $launcher @codexArgs 2>&1
+    $output | Out-Host
+
+    if ($LASTEXITCODE -ne 0) {
+        throw "Codex CLI exited with code $LASTEXITCODE."
+    }
+
+    $lastMessage = Get-Content -LiteralPath $lastMessagePath -Raw
+    Add-Content -LiteralPath $responseFull -Value $lastMessage -Encoding UTF8
+} finally {
+    Remove-Item -LiteralPath $lastMessagePath -Force -ErrorAction SilentlyContinue
+}
 
 Write-Host ""
 Write-Host "Codex follow-up completed. Response saved to: $responseFull"

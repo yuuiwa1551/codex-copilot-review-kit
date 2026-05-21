@@ -8,11 +8,11 @@ param(
     [string]$ReportPath,
     [string]$CopilotCommand = "",
     [string]$Agent = "opus-review",
-    [string]$Model = "claude-opus-4.6",
+    [string]$Model = "gpt-5.4",
     [string]$CodexFollowupPath = "",
     [string]$CodexResponsePath = "",
     [string]$CodexCommand = "",
-    [string]$CodexModel = "gpt-5.4",
+    [string]$CodexModel = "",
     [switch]$AutoCodexFollowup
 )
 
@@ -192,8 +192,12 @@ $copilotArgs += @(
     "--model=$Model",
     "--add-dir", $repoRootFull,
     "--disable-builtin-mcps",
-    "--allow-all-tools",
-    "--allow-all-paths",
+    "--allow-tool=read",
+    "--allow-tool=glob",
+    "--allow-tool=grep",
+    "--allow-tool=show_file",
+    "--allow-tool=shell(git:*)",
+    "--deny-tool=shell(git push)",
     "--available-tools=read,glob,grep,show_file,shell(git:*)",
     "--output-format=text",
     "--stream=off",
@@ -218,7 +222,7 @@ $header = @(
     ""
 ) -join [Environment]::NewLine
 
-Set-Content -Path $reportFull -Value $header -Encoding UTF8
+Set-Content -LiteralPath $reportFull -Value $header -Encoding UTF8
 
 Write-Host "Starting Copilot review in $repoRootFull"
 Write-Host "Handoff file: $handoffFull"
@@ -241,9 +245,12 @@ $followupArgs = @(
     "-File", $updateFollowupScript,
     "-RepoRoot", $repoRootFull,
     "-HandoffPath", $handoffFull,
-    "-ReportPath", $reportFull,
-    "-Model", $CodexModel
+    "-ReportPath", $reportFull
 )
+
+if (-not [string]::IsNullOrWhiteSpace($CodexModel)) {
+    $followupArgs += @("-Model", $CodexModel)
+}
 
 if (-not [string]::IsNullOrWhiteSpace($CodexFollowupPath)) {
     $followupArgs += @("-OutputPath", $CodexFollowupPath)
@@ -268,9 +275,12 @@ if ($AutoCodexFollowup) {
         "-NoProfile",
         "-ExecutionPolicy", "Bypass",
         "-File", $startFollowupScript,
-        "-Model", $CodexModel,
         "-Inline"
     )
+
+    if (-not [string]::IsNullOrWhiteSpace($CodexModel)) {
+        $startFollowupArgs += @("-Model", $CodexModel)
+    }
 
     if (-not [string]::IsNullOrWhiteSpace($CodexFollowupPath)) {
         $startFollowupArgs += @("-FollowupPath", $CodexFollowupPath)

@@ -3,7 +3,7 @@ param(
     [string]$FollowupPath = "",
     [string]$ResponsePath = "",
     [string]$CodexCommand = "",
-    [string]$Model = "gpt-5.4",
+    [string]$Model = "",
     [switch]$Inline
 )
 
@@ -86,9 +86,12 @@ $inlineArgs = @(
     "-File", $sessionScript,
     "-RepoRoot", $repoRoot,
     "-FollowupPath", $followupFull,
-    "-ResponsePath", $responseFull,
-    "-Model", $Model
+    "-ResponsePath", $responseFull
 )
+
+if (-not [string]::IsNullOrWhiteSpace($Model)) {
+    $inlineArgs += @("-Model", $Model)
+}
 
 if (-not [string]::IsNullOrWhiteSpace($CodexCommand)) {
     $inlineArgs += @("-CodexCommand", $CodexCommand)

@@ -12,7 +12,8 @@ param(
     [string[]]$ValidationNote = @(),
     [string]$CopilotCommand = "",
     [string]$CodexCommand = "",
-    [string]$CodexModel = "gpt-5.4",
+    [string]$Model = "gpt-5.4",
+    [string]$CodexModel = "",
     [switch]$AutoCodexFollowup,
     [switch]$InlineReview,
     [switch]$SkipPush
@@ -95,8 +96,12 @@ $startArgs = @(
     "-NoProfile",
     "-ExecutionPolicy", "Bypass",
     "-File", $startScript,
-    "-CodexModel", $CodexModel
+    "-Model", $Model
 )
+
+if (-not [string]::IsNullOrWhiteSpace($CodexModel)) {
+    $startArgs += @("-CodexModel", $CodexModel)
+}
 
 if (-not [string]::IsNullOrWhiteSpace($HandoffPath)) {
     $startArgs += @("-HandoffPath", $HandoffPath)

@@ -1,6 +1,6 @@
 ---
 name: codex-copilot-review
-description: Run a reusable cross-repo code review workflow where Codex prepares a handoff, Copilot CLI reviews the diff with Claude Opus 4.6 in Simplified Chinese, and Codex can optionally continue fixing accepted issues afterward. Use for requests to review the current change with Opus, run a Chinese review, auto-review after push, continue fixing code based on the latest review, or push-review-follow-up in one flow.
+description: Run a reusable cross-repo code review workflow where Codex prepares a handoff, Copilot CLI reviews the diff in Simplified Chinese, and Codex can optionally continue fixing accepted issues afterward. Use for requests to review the current change, choose a review model, run a Chinese review, auto-review after push, continue fixing code based on the latest review, or push-review-follow-up in one flow.
 ---
 
 # Codex Copilot Review
@@ -48,25 +48,35 @@ Then:
 
 `pwsh -NoLogo -NoProfile -ExecutionPolicy Bypass -File <CODEX_HOME>\skills\codex-copilot-review\scripts\start-copilot-review.ps1 -Inline -CopilotCommand copilot`
 
-2. Push and auto-review the current branch.
+2. Review the latest change, then let Codex continue automatically.
+
+Use:
+
+`pwsh -NoLogo -NoProfile -ExecutionPolicy Bypass -File <CODEX_HOME>\skills\codex-copilot-review\scripts\update-copilot-review-handoff.ps1 -BaseRef HEAD~1`
+
+Then:
+
+`pwsh -NoLogo -NoProfile -ExecutionPolicy Bypass -File <CODEX_HOME>\skills\codex-copilot-review\scripts\start-copilot-review.ps1 -Inline -CopilotCommand copilot -AutoCodexFollowup`
+
+3. Push and auto-review the current branch.
 
 Use:
 
 `pwsh -NoLogo -NoProfile -ExecutionPolicy Bypass -File <CODEX_HOME>\skills\codex-copilot-review\scripts\push-with-copilot-review.ps1 -CopilotCommand copilot`
 
-3. Continue fixing code based on the latest review.
+4. Continue fixing code based on the latest review.
 
 Use:
 
 `pwsh -NoLogo -NoProfile -ExecutionPolicy Bypass -File <CODEX_HOME>\skills\codex-copilot-review\scripts\start-codex-review-followup.ps1 -Inline -CodexCommand codex`
 
-4. Push, review, and let Codex continue automatically.
+5. Push, review, and let Codex continue automatically.
 
 Use:
 
 `pwsh -NoLogo -NoProfile -ExecutionPolicy Bypass -File <CODEX_HOME>\skills\codex-copilot-review\scripts\push-with-copilot-review.ps1 -CopilotCommand copilot -AutoCodexFollowup -CodexCommand codex`
 
-5. Call the whole workflow through a single command entry.
+6. Call the whole workflow through a single command entry.
 
 Use:
 
@@ -76,15 +86,33 @@ or:
 
 `codex-review -Mode push-review-followup`
 
+## Model selection
+
+The single-command entry accepts fuzzy model language:
+
+- `5.5`, `gpt5.5` -> `gpt-5.5`
+- `5.4`, `gpt5.4` -> `gpt-5.4`
+- `mini`, `gpt5mini` -> `gpt-5.4-mini`
+- `4.7opus`, `opus4.7`, `claude4.7opus` -> `claude-opus-4.7`
+- `sonnet` -> `claude-sonnet-4.5`
+
+Examples:
+
+- `codex-review "use 5.5 for cr"`
+- `codex-review "review with 4.7opus then follow up with 5.5"`
+- `codex-review "codex use mini to fix"`
+
 ## Defaults
 
 When the user does not specify extra parameters:
 
 1. For "current change" style review requests, use `-BaseRef HEAD~1`.
 2. For push-and-review requests, let the handoff script auto-detect the default base branch.
-3. Infer `Summary` from the active task in one sentence.
-4. Infer `ReviewFocus` from the highest-risk regression area.
-5. If validation is unknown, use `No extra validation ran in this round.`
+3. Use `gpt-5.4` for Copilot review.
+4. Do not pass a Codex follow-up model unless the user explicitly asks for one; let Codex CLI use its current default.
+5. Infer `Summary` from the active task in one sentence.
+6. Infer `ReviewFocus` from the highest-risk regression area.
+7. If validation is unknown, use `No extra validation ran in this round.`
 
 ## Execution rules
 

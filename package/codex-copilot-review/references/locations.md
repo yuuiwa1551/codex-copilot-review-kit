@@ -28,6 +28,15 @@ Recommended direct commands:
 
 - Single-command routing:
   `codex-review "review current change"`
+  `codex-review "review with 4.7opus then follow up with 5.5"`
   `codex-review "push review"`
   `codex-review "push review followup"`
+  `codex-review "use 5.5 for cr"`
+  `codex-review "codex use mini to fix"`
+  `codex-review -Mode review-followup`
   `codex-review -Mode followup`
+
+Model defaults:
+
+- Copilot review defaults to `gpt-5.4`.
+- Codex follow-up omits `-m` unless a Codex/follow-up model is explicitly requested.

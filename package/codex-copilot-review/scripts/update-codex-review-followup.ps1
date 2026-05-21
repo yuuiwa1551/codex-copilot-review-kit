@@ -8,7 +8,7 @@ param(
     [string]$ReportPath,
     [string]$OutputPath = "",
     [string]$ResponsePath = "",
-    [string]$Model = "gpt-5.4"
+    [string]$Model = ""
 )
 
 Set-StrictMode -Version Latest
@@ -50,9 +50,19 @@ function ConvertTo-YamlScalar {
     return "'$safe'"
 }
 
+function Resolve-PreferredShell {
+    $pwshCommand = Get-Command pwsh -ErrorAction SilentlyContinue
+    if ($pwshCommand) {
+        return $pwshCommand.Source
+    }
+
+    return (Get-Command powershell.exe -ErrorAction Stop).Source
+}
+
 $repoRootFull = [System.IO.Path]::GetFullPath($RepoRoot)
 $ensureIgnoreScript = Join-Path $PSScriptRoot "ensure-local-ignore.ps1"
-& pwsh -NoLogo -NoProfile -ExecutionPolicy Bypass -File $ensureIgnoreScript -RepoRoot $repoRootFull | Out-Null
+$shellCommand = Resolve-PreferredShell
+& $shellCommand -NoLogo -NoProfile -ExecutionPolicy Bypass -File $ensureIgnoreScript -RepoRoot $repoRootFull | Out-Null
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
@@ -74,6 +84,11 @@ New-Item -ItemType Directory -Path $outputDirectory -Force | Out-Null
 
 $responseDirectory = Split-Path -Parent $responseFull
 New-Item -ItemType Directory -Path $responseDirectory -Force | Out-Null
+$recommendedModel = if ([string]::IsNullOrWhiteSpace($Model)) {
+    "Codex CLI default"
+} else {
+    $Model
+}
 
 $content = @(
     "---",
@@ -82,7 +97,7 @@ $content = @(
     "handoff_path: $(ConvertTo-YamlScalar -Value $handoffFull)",
     "report_path: $(ConvertTo-YamlScalar -Value $reportFull)",
     "response_path: $(ConvertTo-YamlScalar -Value $responseFull)",
-    "recommended_model: $(ConvertTo-YamlScalar -Value $Model)",
+    "recommended_model: $(ConvertTo-YamlScalar -Value $recommendedModel)",
     "---",
     "",
     "# Codex Review Follow-up",
@@ -109,6 +124,6 @@ $content = @(
     "- Remaining risks or worthwhile next improvements"
 ) -join [Environment]::NewLine
 
-Set-Content -Path $outputFull -Value $content -Encoding UTF8
+Set-Content -LiteralPath $outputFull -Value $content -Encoding UTF8
 
 Write-Host "Updated Codex review follow-up: $outputFull"

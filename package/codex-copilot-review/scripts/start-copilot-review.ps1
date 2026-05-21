@@ -4,11 +4,11 @@ param(
     [string]$ReportPath = "",
     [string]$CopilotCommand = "",
     [string]$Agent = "opus-review",
-    [string]$Model = "claude-opus-4.6",
+    [string]$Model = "gpt-5.4",
     [string]$CodexFollowupPath = "",
     [string]$CodexResponsePath = "",
     [string]$CodexCommand = "",
-    [string]$CodexModel = "gpt-5.4",
+    [string]$CodexModel = "",
     [switch]$AutoCodexFollowup,
     [switch]$Inline
 )
@@ -96,12 +96,15 @@ $inlineArgs = @(
     "-ReportPath", $reportFull,
     "-Agent", $Agent,
     "-Model", $Model,
-    "-CodexFollowupPath", $codexFollowupFull,
-    "-CodexModel", $CodexModel
+    "-CodexFollowupPath", $codexFollowupFull
 )
 
 if (-not [string]::IsNullOrWhiteSpace($CopilotCommand)) {
     $inlineArgs += @("-CopilotCommand", $CopilotCommand)
+}
+
+if (-not [string]::IsNullOrWhiteSpace($CodexModel)) {
+    $inlineArgs += @("-CodexModel", $CodexModel)
 }
 
 if (-not [string]::IsNullOrWhiteSpace($CodexResponsePath)) {

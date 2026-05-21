@@ -47,6 +47,15 @@ function Test-GitRefExists {
     return $LASTEXITCODE -eq 0
 }
 
+function Resolve-PreferredShell {
+    $pwshCommand = Get-Command pwsh -ErrorAction SilentlyContinue
+    if ($pwshCommand) {
+        return $pwshCommand.Source
+    }
+
+    return (Get-Command powershell.exe -ErrorAction Stop).Source
+}
+
 function Resolve-RepoPath {
     param(
         [Parameter(Mandatory = $true)]
@@ -123,7 +132,8 @@ function Resolve-DefaultBaseRef {
 
 $repoRoot = (Invoke-Git -Arguments @("rev-parse", "--show-toplevel"))[0]
 $ensureIgnoreScript = Join-Path $PSScriptRoot "ensure-local-ignore.ps1"
-& pwsh -NoLogo -NoProfile -ExecutionPolicy Bypass -File $ensureIgnoreScript -RepoRoot $repoRoot | Out-Null
+$shellCommand = Resolve-PreferredShell
+& $shellCommand -NoLogo -NoProfile -ExecutionPolicy Bypass -File $ensureIgnoreScript -RepoRoot $repoRoot | Out-Null
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
@@ -224,6 +234,6 @@ $body += @(
 )
 
 $content = ($frontmatter + @("") + $body) -join [Environment]::NewLine
-Set-Content -Path $outputFullPath -Value $content -Encoding UTF8
+Set-Content -LiteralPath $outputFullPath -Value $content -Encoding UTF8
 
 Write-Host "Updated Copilot review handoff: $outputFullPath"
